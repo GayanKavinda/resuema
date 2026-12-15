@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "aliases": {
+    "js": "javascript", "ecmascript": "javascript",
+    "ts": "typescript",
+    "reactjs": "react", "react.js": "react",
+    "nextjs": "next.js", "next": "next.js",
+    "nodejs": "node.js", "node": "node.js",
+    "postgres": "postgresql", "psql": "postgresql",
+    "mongo": "mongodb",
+    "k8s": "kubernetes",
+    "gcp": "google cloud", "aws": "amazon web services",
+    "ci/cd": "cicd", "ci cd": "cicd",
+    "ml": "machine learning",
+    "laravel framework": "laravel",
+    "tailwind": "tailwindcss", "tailwind css": "tailwindcss"
+  }
+}

@@ -1,0 +1,50 @@
+# Production stack on the Oracle VM (2 OCPU / 12 GB, arm64). No public ports: traffic arrives via cloudflared.
+x-common: &common
+  restart: unless-stopped
+  env_file: .env
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+services:
+  cloudflared:
+    <<: *common
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on: [web]
+
+  web:
+    <<: *common
+    image: ghcr.io/GayanKavinda/resuema-web:${TAG:-latest}
+    cpus: 1.0
+    mem_limit: 2g
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"], interval: 30s, timeout: 5s, retries: 3 }
+
+  worker:
+    <<: *common
+    image: ghcr.io/GayanKavinda/resuema-worker:${TAG:-latest}
+    cpus: 0.6          # lower priority than web
+    mem_limit: 2g
+    depends_on: [redis-queue, redis-cache]
+
+  redis-queue:
+    <<: *common
+    image: redis:7-alpine
+    command: redis-server /etc/redis.conf
+    volumes: [./infra/redis-queue.conf:/etc/redis.conf:ro, queue-data:/data]
+    mem_limit: 384m
+
+  redis-cache:
+    <<: *common
+    image: redis:7-alpine
+    command: redis-server /etc/redis.conf
+    volumes: [./infra/redis-cache.conf:/etc/redis.conf:ro]
+    mem_limit: 192m
+
+  ocr:
+    <<: *common
+    image: ghcr.io/GayanKavinda/resuema-ocr:${TAG:-latest}   # Tesseract + QR decoder, one job at a time
+    cpus: 0.5
+    mem_limit: 1g
+    tmpfs: ["/tmp/uploads:size=256m"]                 # temp uploads, wiped on restart
+
+volumes:
+  queue-data:
