@@ -41,7 +41,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - run: echo "ssh deploy: pull TAG=${{ github.sha }}, docker compose up -d, wait for /api/health, auto-rollback on failure"
+      - run: |
+          echo "ssh deploy: pull TAG=${{ github.sha }}, docker compose up -d, wait for /api/health, auto-rollback on failure"
 
   deploy-production:
     needs: images
