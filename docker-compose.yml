@@ -13,14 +13,14 @@ services:
 
   web:
     <<: *common
-    image: ghcr.io/GayanKavinda/resuema-web:${TAG:-latest}
+    image: ghcr.io/gayankavinda/resuema-web:${TAG:-latest}
     cpus: 1.0
     mem_limit: 2g
     healthcheck: { test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"], interval: 30s, timeout: 5s, retries: 3 }
 
   worker:
     <<: *common
-    image: ghcr.io/GayanKavinda/resuema-worker:${TAG:-latest}
+    image: ghcr.io/gayankavinda/resuema-worker:${TAG:-latest}
     cpus: 0.6          # lower priority than web
     mem_limit: 2g
     depends_on: [redis-queue, redis-cache]
@@ -39,12 +39,7 @@ services:
     volumes: [./infra/redis-cache.conf:/etc/redis.conf:ro]
     mem_limit: 192m
 
-  ocr:
-    <<: *common
-    image: ghcr.io/GayanKavinda/resuema-ocr:${TAG:-latest}   # Tesseract + QR decoder, one job at a time
-    cpus: 0.5
-    mem_limit: 1g
-    tmpfs: ["/tmp/uploads:size=256m"]                 # temp uploads, wiped on restart
+  # ocr is deferred until Phase 2 (posters).
 
 volumes:
   queue-data:
